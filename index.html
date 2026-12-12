@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyOrbit — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="orbit"></i>
+                <span>StudyOrbit</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="active" data-view="dashboard"><i data-lucide="layout-dashboard"></i>
+                    Dashboard</a>
+                <a href="#subjects" data-view="subjects"><i data-lucide="book-open"></i> Subjects</a>
+                <a href="#tasks" data-view="tasks"><i data-lucide="check-square"></i> Tasks</a>
+                <a href="#calendar" data-view="calendar"><i data-lucide="calendar"></i> Calendar</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <!-- DASHBOARD -->
+            <section class="view" id="view-dashboard">
+                <header class="top-header">
+                    <div>
+                        <h1>Welcome back, <span id="userName">User</span></h1>
+                        <p>Let's crush your goals today.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="icon-btn" id="exportBtn" title="Export data">
+                            <i data-lucide="download"></i>
+                        </button>
+                        <button class="icon-btn" id="importBtn" title="Import data">
+                            <i data-lucide="upload"></i>
+                        </button>
+                        <button class="icon-btn" id="themeToggle" title="Toggle theme">
+                            <i data-lucide="moon"></i>
+                        </button>
+                        <div class="user-profile">
+                            <div class="avatar" id="avatar" title="Click to change name">U</div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- STATS -->
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="book"></i></div>
+                        <div class="stat-info">
+                            <p>Active Subjects</p>
+                            <h2 id="statSubjects">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+                        <div class="stat-info">
+                            <p>Tasks Completed</p>
+                            <h2 id="statCompleted">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="clock"></i></div>
+                        <div class="stat-info">
+                            <p>Hours Studied</p>
+                            <h2 id="statHours">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="list-checks"></i></div>
+                        <div class="stat-info">
+                            <p>Pending Tasks</p>
+                            <h2 id="statPending">0</h2>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- GOAL + STREAK -->
+                <section class="insight-row">
+                    <div class="insight-card goal-card">
+                        <div class="goal-ring-wrap">
+                            <svg class="goal-ring" viewBox="0 0 120 120">
+                                <circle class="goal-ring-bg" cx="60" cy="60" r="52"></circle>
+                                <circle class="goal-ring-fg" id="goalRingFg" cx="60" cy="60" r="52"></circle>
+                            </svg>
+                            <div class="goal-ring-label">
+                                <span id="goalPercent">0%</span>
+                                <small>of goal</small>
+                            </div>
+                        </div>
+                        <div class="goal-info">
+                            <p class="insight-label">Daily Goal</p>
+                            <h3 id="goalText">0h / 4h</h3>
+                            <div class="goal-input-row">
+                                <label for="goalInput">Goal (hours):</label>
+                                <input type="number" id="goalInput" min="0.5" max="16" step="0.5" value="4" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-card streak-card">
+                        <div class="streak-icon">🔥</div>
+                        <div>
+                            <p class="insight-label">Current Streak</p>
+                            <h3><span id="streakCount">0</span> day<span id="streakPlural">s</span></h3>
+                            <p class="insight-sub" id="streakSub">Log some study time to start your streak.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- WEEKLY SUMMARY -->
+                <section class="tasks-section weekly-section">
+                    <div class="section-header">
+                        <h3>This Week</h3>
+                        <span class="chart-total" id="weeklyRange"></span>
+                    </div>
+                    <div class="weekly-grid">
+                        <div class="weekly-item">
+                            <span class="weekly-num" id="weekHours">0h</span>
+                            <span class="weekly-label">Studied</span>
+                        </div>
+                        <div class="weekly-item">
+                            <span class="weekly-num" id="weekTasks">0</span>
+                            <span class="weekly-label">Tasks done</span>
+                        </div>
+                        <div class="weekly-item">
+                            <span class="weekly-num" id="weekBestDay">—</span>
+                            <span class="weekly-label">Best day</span>
+                        </div>
+                        <div class="weekly-item">
+                            <span class="weekly-num" id="weekAvg">0h</span>
+                            <span class="weekly-label">Daily average</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STOPWATCH + POMODORO -->
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3>Study Stopwatch</h3>
+                        <span class="stopwatch-display" id="stopwatchDisplay">00:00:00</span>
+                    </div>
+
+                    <div class="stopwatch-mode-row">
+                        <label for="swMode">Mode:</label>
+                        <select id="swMode">
+                            <option value="stopwatch">Stopwatch</option>
+                            <option value="pomodoro">Pomodoro (25/5)</option>
+                        </select>
+                        <div class="pomodoro-settings" id="pomodoroSettings" hidden>
+                            <span id="pomoPhase">Work</span>
+                            <span class="pomo-dot"></span>
+                            <span id="pomoCycle">Cycle 0</span>
+                        </div>
+                    </div>
+
+                    <div class="stopwatch-subject-row">
+                        <label for="swSubject">Subject:</label>
+                        <input type="text" id="swSubject" list="subjectList" placeholder="Optional — type or pick"
+                            maxlength="30" autocomplete="off" />
+                    </div>
+
+                    <div class="stopwatch-controls">
+                        <button class="btn-add" id="startStopwatch"><i data-lucide="play"></i> Start</button>
+                        <button class="btn-secondary" id="pauseStopwatch" disabled><i data-lucide="pause"></i>
+                            Pause</button>
+                        <button class="btn-secondary" id="stopStopwatch" disabled><i data-lucide="square"></i> Stop
+                            &amp; Log</button>
+                        <button class="btn-secondary" id="resetStopwatch"><i data-lucide="rotate-ccw"></i>
+                            Reset</button>
+                    </div>
+                    <div class="limit-row">
+                        <label for="swLimit">Session limit (minutes):</label>
+                        <input type="number" id="swLimit" min="1" max="720" step="1" value="25" />
+                    </div>
+                    <p class="hint">Start when you begin studying. If a subject is set, hours are logged per subject.
+                        Pomodoro auto-prompts a break after each work phase.</p>
+                </section>
+
+                <!-- TODAY'S TASKS -->
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3>Today's Tasks</h3>
+                        <button class="btn-add" id="openAddTask">+ Add Task</button>
+                    </div>
+                    <div class="task-list" id="dashboardTaskList"></div>
+                    <p class="empty-state" id="dashboardEmpty">No tasks yet. Add your first one above.</p>
+                </section>
+
+                <!-- STUDY CHART -->
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3 id="chartTitle">Study Time (last 7 days)</h3>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" id="tabTime">Time Spent</button>
+                            <button class="chart-tab" id="tabTasks">Tasks</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="studyChart"></canvas>
+                    </div>
+                    <p class="chart-total" id="chartTotal">Total: 0h</p>
+                </section>
+            </section>
+
+            <!-- SUBJECTS -->
+            <section class="view" id="view-subjects" hidden>
+                <header class="top-header">
+                    <div>
+                        <h1>Subjects</h1>
+                        <p>Track your subjects and time per subject.</p>
+                    </div>
+                </header>
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3>All Subjects</h3>
+                        <button class="btn-add" id="openAddSubject">+ Add Subject</button>
+                    </div>
+                    <div class="subject-grid" id="subjectGrid"></div>
+                    <p class="empty-state" id="subjectsEmpty">No subjects yet.</p>
+                </section>
+
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3>Time per Subject</h3>
+                    </div>
+                    <div class="chart-wrap" style="height: 300px;">
+                        <canvas id="subjectChart"></canvas>
+                    </div>
+                </section>
+            </section>
+
+            <!-- TASKS -->
+            <section class="view" id="view-tasks" hidden>
+                <header class="top-header">
+                    <div>
+                        <h1>Tasks</h1>
+                        <p>Everything on your plate.</p>
+                    </div>
+                </header>
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3>All Tasks</h3>
+                        <div class="filter-group">
+                            <input type="text" id="taskSearch" placeholder="Search tasks…" class="search-input" />
+                            <select id="taskFilter">
+                                <option value="all">All</option>
+                                <option value="pending">Pending</option>
+                                <option value="done">Completed</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                            <select id="priorityFilter">
+                                <option value="all">All priority</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                            <button class="btn-add" id="openAddTask2">+ Add Task</button>
+                        </div>
+                    </div>
+                    <div class="task-list" id="fullTaskList"></div>
+                    <p class="empty-state" id="fullEmpty">No tasks match this filter.</p>
+                </section>
+            </section>
+
+            <!-- CALENDAR -->
+            <section class="view" id="view-calendar" hidden>
+                <header class="top-header">
+                    <div>
+                        <h1>Calendar</h1>
+                        <p>Your logged study days.</p>
+                    </div>
+                </header>
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3 id="calendarMonth">Month</h3>
+                        <div class="filter-group">
+                            <button class="btn-secondary" id="prevMonth">‹</button>
+                            <button class="btn-secondary" id="nextMonth">›</button>
+                        </div>
+                    </div>
+                    <div class="calendar-wrap">
+                        <div class="calendar-head">
+                            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid"></div>
+                    </div>
+                </section>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ADD TASK MODAL -->
+    <div class="modal-overlay" id="taskModal" hidden>
+        <div class="modal">
+            <h3>Add New Task</h3>
+            <form id="taskForm">
+                <label>Task title
+                    <input type="text" id="taskTitle" placeholder="e.g. Finish Math Chapter 4" required
+                        maxlength="80" />
+                </label>
+                <label>Subject
+                    <input type="text" id="taskSubject" list="subjectList" placeholder="Type or pick a subject"
+                        maxlength="30" autocomplete="off" />
+                    <datalist id="subjectList"></datalist>
+                </label>
+                <label>Estimated hours
+                    <input type="number" id="taskHours" min="0.25" max="24" step="0.25" value="1" required />
+                </label>
+                <label>Due date &amp; time
+                    <input type="datetime-local" id="taskDue" />
+                </label>
+                <label>Priority
+                    <select id="taskPriority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+                <label>Notes (optional)
+                    <textarea id="taskNotes" placeholder="Anything to remember about this task" rows="2"
+                        maxlength="300"></textarea>
+                </label>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelTask">Cancel</button>
+                    <button type="submit" class="btn-add">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD SUBJECT MODAL -->
+    <div class="modal-overlay" id="subjectModal" hidden>
+        <div class="modal">
+            <h3>Add Subject</h3>
+            <form id="subjectForm">
+                <label>Subject name
+                    <input type="text" id="subjectName" placeholder="e.g. Mathematics" required maxlength="30" />
+                </label>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelSubject">Cancel</button>
+                    <button type="submit" class="btn-add">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SESSION LIMIT POPUP -->
+    <div class="modal-overlay" id="limitModal" hidden>
+        <div class="modal">
+            <h3 id="limitTitle">Session limit reached</h3>
+            <p class="limit-text" id="limitText">
+                You've studied for <strong id="limitElapsed">00:00:00</strong>.
+                Save this session to your log and reset the stopwatch?
+            </p>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="limitNo">Keep counting</button>
+                <button type="button" class="btn-add" id="limitYes">Save &amp; Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRM POPUP -->
+    <div class="modal-overlay" id="confirmModal" hidden>
+        <div class="modal">
+            <h3 id="confirmTitle">Are you sure?</h3>
+            <p class="limit-text" id="confirmText">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="confirmNo">Cancel</button>
+                <button type="button" class="btn-add danger" id="confirmYes">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMPORT FILE INPUT (hidden) -->
+    <input type="file" id="importFile" accept="application/json" hidden />
+
+</body>
+
+</html>
