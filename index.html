@@ -391,6 +391,16 @@
     <!-- IMPORT FILE INPUT (hidden) -->
     <input type="file" id="importFile" accept="application/json" hidden />
 
+    <!-- AUDIO: soft chime when a timer/task finishes -->
+    <audio id="timerAlert" preload="auto">
+        <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+        <source src="https://actions.google.com/sounds/v1/alarms/beep_short.mp3" type="audio/mpeg">
+        <!-- Fallback: synthesized beep if no audio file is available -->
+    </audio>
+
+    <!-- HIDDEN TASK FINISH DETECTION LISTENER (no UI change) -->
+    <div id="taskFinishWatcher" hidden aria-hidden="true"></div>
+
 </body>
 
 </html>
